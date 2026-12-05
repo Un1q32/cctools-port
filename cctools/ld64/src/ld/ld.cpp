@@ -344,7 +344,9 @@ private:
 	void				markDead(ObjectFile::Atom* atom);
 	void				updateConstraints(ObjectFile::Reader* reader);
 	void				loadAndResolve();
+#if LTO_SUPPORT
 	void				preloadLTOUndefines();
+#endif
 	void				processDTrace();
 	void				checkObjC();
 	void				addSynthesizedAtoms();
@@ -845,7 +847,9 @@ void Linker::adjustScope()
 void Linker::link()
 {
 	this->buildAtomList();
+#if LTO_SUPPORT
 	this->preloadLTOUndefines();
+#endif
 	this->loadAndResolve();
 	this->optimize();
 	this->adjustScope();
@@ -1140,6 +1144,7 @@ static const char* pathLeafName(const char* path)
 }
 
 
+#if LTO_SUPPORT
 void Linker::preloadLTOUndefines()
 {
 	// libLTO knows about every undefined reference inside a bitcode file, but
@@ -1202,6 +1207,7 @@ void Linker::preloadLTOUndefines()
 		}
 	}
 }
+#endif /* LTO_SUPPORT */
 
 
 void Linker::loadUndefines()
